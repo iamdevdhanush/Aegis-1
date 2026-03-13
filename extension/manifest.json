@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "AEGIS — AI Exam Monitor",
+  "short_name": "AEGIS",
+  "version": "4.0.0",
+  "description": "AI-powered exam integrity monitoring. Face detection, behavior analysis, session validation.",
+  "author": "AEGIS Security Systems",
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AEGIS Monitor"
+  },
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage",
+    "scripting",
+    "alarms",
+    "webNavigation"
+  ],
+
+  "host_permissions": ["<all_urls>"],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["modules/*.js", "services/*.js", "assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

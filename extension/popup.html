@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono:wght@400&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ─── Auth Screen ────────────────────────────────────────────────────── -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-wrapper">
+      <div class="auth-logo">
+        <div class="logo-glyph">◈</div>
+        <div>
+          <div class="logo-name">AEGIS</div>
+          <div class="logo-tagline">AI EXAM MONITOR v4.0</div>
+        </div>
+      </div>
+
+      <p class="auth-intro">Enter your credentials to begin monitored exam session.</p>
+
+      <div class="notice-list">
+        <div class="notice-item"><span class="n-dot cyan"></span><div><strong>Session Validated</strong><p>Credentials verified with exam server before monitoring begins.</p></div></div>
+        <div class="notice-item"><span class="n-dot green"></span><div><strong>Fullscreen Enforced</strong><p>You must remain in fullscreen. Exits are logged as violations.</p></div></div>
+        <div class="notice-item"><span class="n-dot amber"></span><div><strong>AI Face Detection</strong><p>Spatial NMS detection. Multiple faces are immediately flagged.</p></div></div>
+        <div class="notice-item"><span class="n-dot red"></span><div><strong>Behavior Monitoring</strong><p>Tab switches, clipboard, DevTools, and screen capture detected.</p></div></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Student ID</label>
+          <input type="text" id="student-id-input" placeholder="e.g. STU-001" />
+        </div>
+        <div class="form-group">
+          <label>Exam ID</label>
+          <input type="text" id="exam-id-input" placeholder="e.g. EXM-A1B2C3" />
+        </div>
+        <div class="form-group full">
+          <label>Session Code</label>
+          <input type="text" id="session-code-input" placeholder="6-character code from your examiner" style="letter-spacing:0.2em;text-transform:uppercase;" maxlength="6" />
+        </div>
+      </div>
+
+      <div id="auth-error" class="auth-error" style="display:none"></div>
+
+      <button id="start-btn" class="btn-start">
+        <span class="btn-icon">▶</span>
+        <span id="start-btn-label">Validate &amp; Start Exam</span>
+      </button>
+
+      <p class="consent-note">By starting, you consent to AI-powered monitoring for this session.</p>
+    </div>
+  </div>
+
+  <!-- ─── Dashboard Screen ───────────────────────────────────────────────── -->
+  <div id="dash-screen" class="screen">
+
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-mark">◈</div>
+        <div>
+          <div class="logo-text">AEGIS</div>
+          <div class="logo-sub">SECURE MODE ACTIVE</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-label" id="status-label">ACTIVE</span>
+      </div>
+    </header>
+
+    <!-- Score ring -->
+    <div class="score-section">
+      <div class="score-ring-wrapper">
+        <svg class="score-ring" viewBox="0 0 120 120" width="130" height="130">
+          <circle class="ring-track" cx="60" cy="60" r="52" />
+          <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"
+            stroke-dasharray="326.73" stroke-dashoffset="0"
+            stroke-linecap="round" transform="rotate(-90 60 60)" />
+        </svg>
+        <div class="score-inner">
+          <div class="score-value" id="score-value">100</div>
+          <div class="score-label">INTEGRITY</div>
+        </div>
+      </div>
+      <div class="risk-badge safe" id="risk-badge">
+        <span class="risk-dot"></span>
+        <span id="risk-label">SAFE</span>
+      </div>
+    </div>
+
+    <!-- AI panel -->
+    <div class="ai-panel">
+      <div class="ai-header">
+        <span class="ai-title">AI ANALYSIS</span>
+        <span class="ai-live">LIVE</span>
+      </div>
+      <div class="ai-row">
+        <span class="ai-lbl">Cheat Probability</span>
+        <div class="ai-bar-wrap"><div class="ai-bar" id="ai-cheat-bar" style="width:0%;background:var(--red)"></div></div>
+        <span class="ai-val" id="ai-cheat-val" style="color:var(--green)">0%</span>
+      </div>
+      <div class="ai-row">
+        <span class="ai-lbl">Behavior Risk</span>
+        <div class="ai-bar-wrap"><div class="ai-bar" id="ai-risk-bar" style="width:0%;background:var(--amber)"></div></div>
+        <span class="ai-val" id="ai-risk-val" style="color:var(--green)">0%</span>
+      </div>
+    </div>
+
+    <!-- Status cards -->
+    <div class="status-cards">
+      <div class="status-card">
+        <span class="card-icon">⬡</span>
+        <div class="card-info"><div class="card-name">Tab Monitor</div><div class="card-state active" id="state-tab">ACTIVE</div></div>
+        <div class="card-led green" id="led-tab"></div>
+      </div>
+      <div class="status-card">
+        <span class="card-icon">⊡</span>
+        <div class="card-info"><div class="card-name">Fullscreen</div><div class="card-state" id="state-fs">CHECK</div></div>
+        <div class="card-led" id="led-fs"></div>
+      </div>
+      <div class="status-card">
+        <span class="card-icon">◉</span>
+        <div class="card-info"><div class="card-name">Camera (NMS)</div><div class="card-state" id="state-cam">INIT</div></div>
+        <div class="card-led" id="led-cam"></div>
+      </div>
+      <div class="status-card">
+        <span class="card-icon">◈</span>
+        <div class="card-info"><div class="card-name">Sentinel</div><div class="card-state active" id="state-sentinel">ACTIVE</div></div>
+        <div class="card-led green" id="led-sentinel"></div>
+      </div>
+    </div>
+
+    <!-- Camera feed -->
+    <div class="cam-section">
+      <div class="cam-header">
+        <span class="section-lbl">LIVE FEED</span>
+        <span class="cam-status" id="cam-status">● Connecting...</span>
+      </div>
+      <div class="cam-container">
+        <video id="cam-feed" autoplay muted playsinline></video>
+        <canvas id="cam-canvas" style="display:none;"></canvas>
+        <div class="cam-overlay">
+          <div class="cam-grid"></div>
+          <div class="face-ring" id="face-ring"></div>
+          <div class="cam-msg" id="cam-msg">Requesting camera...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val danger" id="stat-viols">0</div><div class="stat-lbl">Violations</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-time">00:00</div><div class="stat-lbl">Elapsed</div></div>
+      <div class="stat-box"><div class="stat-val amber" id="stat-warns">0</div><div class="stat-lbl">Warnings</div></div>
+    </div>
+
+    <!-- Analytics grid -->
+    <div class="analytics-section">
+      <div class="section-lbl">BEHAVIOUR ANALYTICS</div>
+      <div class="analytics-grid">
+        <div class="ac"><div class="ac-val" id="ac-tab">0</div><div class="ac-lbl">Tab Switches</div></div>
+        <div class="ac"><div class="ac-val" id="ac-copy">0</div><div class="ac-lbl">Copy Events</div></div>
+        <div class="ac"><div class="ac-val" id="ac-fs">0</div><div class="ac-lbl">FS Exits</div></div>
+        <div class="ac"><div class="ac-val" id="ac-face">0</div><div class="ac-lbl">Face Absent</div></div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+      <div class="tl-header">
+        <span class="section-lbl">ACTIVITY LOG</span>
+        <button class="clear-btn" id="clear-btn">Clear</button>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="tl-empty">No events recorded.</div>
+      </div>
+    </div>
+
+    <!-- Session info -->
+    <div class="session-info">
+      <span id="session-student"></span>
+      <span id="session-exam"></span>
+    </div>
+
+    <button class="btn-end" id="end-btn">End Exam Session</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
